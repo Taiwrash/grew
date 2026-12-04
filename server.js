@@ -5,7 +5,7 @@ const path = require('path');
 
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
-const ROOT = path.join(__dirname, 'public');
+const ROOT = __dirname;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -24,7 +24,7 @@ http
     let urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (urlPath.endsWith('/')) urlPath += 'index.html';
     const file = path.normalize(path.join(ROOT, urlPath));
-    if (!file.startsWith(ROOT)) return res.writeHead(403).end();
+    if (!file.startsWith(ROOT) || /^\/(work|node_modules|\.)/.test(urlPath)) return res.writeHead(403).end();
 
     fs.stat(file, (err, stat) => {
       if (err || !stat.isFile()) return res.writeHead(404).end('Not found');
