@@ -1,37 +1,4 @@
 {
-  "message": "grew is free and ad-free. If it helps your GRE prep, you can buy me a coffee or send local support.",
-  "international": [
-    {
-      "label": "Ko-fi",
-      "sub": "Card · Apple Pay · PayPal (0% fee)",
-      "url": ""
-    },
-    {
-      "label": "Buy Me a Coffee",
-      "sub": "Card · Apple Pay · USD / EUR / GBP",
-      "url": ""
-    },
-    {
-      "label": "PayPal",
-      "sub": "International PayPal transfer",
-      "url": ""
-    }
-  ],
-  "local": [
-    {
-      "label": "Paystack",
-      "sub": "Naira card · Bank transfer · USSD",
-      "url": ""
-    },
-    {
-      "label": "Selar / Flutterwave",
-      "sub": "NGN · GHS · KES · ZAR · Mobile Money",
-      "url": ""
-    }
-  ],
-  "bank": {
-    "bank": "",
-    "accountNumber": "",
-    "accountName": ""
-  }
+  "message": "grew is free and ad-free. If it helps your GRE prep, you can support it via Paystack — accepts local and international cards, OPay, bank transfer, and Apple Pay.",
+  "paystackUrl": ""
 }

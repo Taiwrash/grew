@@ -1,7 +1,7 @@
 // GRE Words service worker
 // - App shell: stale-while-revalidate (instant offline start)
 // - Audio: served from cache (with Range support) once saved offline, else streamed from network
-const SHELL_CACHE = 'gre-shell-v8';
+const SHELL_CACHE = 'gre-shell-v9';
 const AUDIO_CACHE = 'gre-audio-v1';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'data.json', 'donate.json', 'manifest.webmanifest',
