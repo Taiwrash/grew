@@ -21,7 +21,9 @@ const TYPES = {
 
 http
   .createServer((req, res) => {
-    let urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let urlPath;
+    try { urlPath = decodeURIComponent(req.url.split('?')[0]).replace(/\/{2,}/g, '/'); }
+    catch { return res.writeHead(400).end(); }
     if (urlPath.endsWith('/')) urlPath += 'index.html';
     const file = path.normalize(path.join(ROOT, urlPath));
     if (!file.startsWith(ROOT) || /^\/(work|node_modules|\.)/.test(urlPath)) return res.writeHead(403).end();
