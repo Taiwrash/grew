@@ -16,7 +16,7 @@
   const STORE = 'gre-state-v1';
   const S = Object.assign(
     { cards: {}, days: {}, done: {}, mode: 'all', dayIdx: 0, recall: true, speed: 1, pos: 0,
-      newDay: 0, newCount: 0, wotdDay: 0, wotdIdx: -1, wotdShown: 0 },
+      newDay: 0, newCount: 0, wotdDay: 0, wotdIdx: -1, wotdShown: 0, walk: null },
     JSON.parse(localStorage.getItem(STORE) || '{}')
   );
   if (localStorage.getItem('gre-pos')) { S.pos = +localStorage.getItem('gre-pos') || 0; localStorage.removeItem('gre-pos'); }
@@ -43,8 +43,31 @@
     return c.seen || c.star || c.b > 0 ? 1 : 0;
   };
 
-  // ---------- Activity & streak ----------
+  // ---------- Activity, walk session & streak ----------
   const dayLog = () => (S.days[today()] ||= { l: 0, c: 0, q: 0 });
+  function walkLog() {
+    const d = today();
+    if (!S.walk || S.walk.day !== d) {
+      const unit = (S.walk && S.walk.unit) || 'km';
+      S.walk = { day: d, sec: 0, heard: [], starred: [], distKm: null, unit };
+    }
+    return S.walk;
+  }
+  function noteWalkWord(i) {
+    const w = walkLog();
+    if (!w.heard.includes(i)) { w.heard.push(i); save(); }
+  }
+  function noteWalkStar(i, on) {
+    const w = walkLog();
+    const idx = w.starred.indexOf(i);
+    if (on && idx < 0) w.starred.push(i);
+    if (!on && idx >= 0) w.starred.splice(idx, 1);
+  }
+  const fmtWalkTime = (sec) => {
+    const m = Math.round((sec || 0) / 60);
+    if (m < 60) return `${m} min`;
+    return `${Math.floor(m / 60)}h ${m % 60}m`;
+  };
   const isActive = (d) => d && (d.l >= 180 || d.c >= 5 || d.q >= 1);
   function streak() {
     let n = 0, d = today();
@@ -56,7 +79,7 @@
     const wasActive = isActive(S.days[today()]);
     dayLog()[type] += amount;
     save();
-    if (!wasActive && isActive(S.days[today()])) toast(`🔥 ${streak()}-day streak`);
+    if (!wasActive && isActive(S.days[today()])) toast(`${streak()}-day streak`);
   }
 
   // ---------- Helpers ----------
@@ -118,7 +141,11 @@
       card.classList.remove('swap');
       void card.offsetWidth;
       card.classList.add('swap');
-      if (x && !audio.paused && !clip) { const c = ensure(i); if (!c.heard) { c.heard = true; save(); } }
+      if (x && !audio.paused && !clip) {
+        const c = ensure(i);
+        if (!c.heard) { c.heard = true; save(); }
+        noteWalkWord(i);
+      }
     }
     updateMediaSession();
   }
@@ -261,7 +288,7 @@
     audio.pause();
     S.done[k] = true;
     buzz([80, 60, 80]);
-    toast(`Day ${k + 1} complete 🎉`);
+    toast(`Day ${k + 1} complete`);
     if (k + 1 < chunks.length) { S.dayIdx = k + 1; seekTo(chunkStart(k + 1)); }
     save();
     updateModeLabel();
@@ -319,6 +346,7 @@
     const c = ensure(i);
     c.star = forceOn ? true : !c.star;
     if (c.star) { c.due = Math.min(c.due || today(), today()); }
+    noteWalkStar(i, c.star);
     save();
     const b = $('starBtn');
     if (i === curWord) {
@@ -507,6 +535,7 @@
     document.body.classList.add('playing');
     $('playBtn').setAttribute('aria-label', 'Pause');
     if (!raf) raf = requestAnimationFrame(loop);
+    if (!clip && curWord >= 0 && words[curWord]) noteWalkWord(curWord);
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
     updatePosition();
   });
@@ -523,7 +552,8 @@
       const d = dayLog();
       const before = isActive(d);
       d.l += dt * audio.playbackRate;
-      if (!before && isActive(d)) toast(`🔥 ${streak()}-day streak`);
+      walkLog().sec += dt;
+      if (!before && isActive(d)) toast(`${streak()}-day streak`);
     }
     lastTick = audio.paused ? 0 : now;
     if (document.hidden || !raf) sync();
@@ -627,7 +657,7 @@
     updateCardsDot();
     if (!has) {
       const k = streak();
-      $('cardsEmptySub').textContent = k ? `🔥 ${k}-day streak. Come back tomorrow, or learn a few more.` : 'Come back tomorrow, or learn a few more.';
+      $('cardsEmptySub').textContent = k ? `${k}-day streak. Come back tomorrow, or learn a few more.` : 'Come back tomorrow, or learn a few more.';
       return;
     }
     const i = queue[0], x = words[i];
@@ -766,7 +796,7 @@
     const s = quiz.score, n = quiz.items.length;
     $('quizScore').textContent = `${s} / ${n}`;
     $('quizMsg').textContent =
-      s === n ? 'Perfect round! 🏆' :
+      s === n ? 'Perfect round!' :
       s >= n * 0.8 ? 'Great job. Missed words were starred for review.' :
       s >= n * 0.5 ? 'Good effort. The ones you missed are starred, so they show up in Cards and Starred review.' :
       'Tough round. Your missed words are starred; a quick review will lock them in.';
@@ -789,6 +819,8 @@
     $('learnedNum').textContent = known;
     $('starNum').textContent = starred;
     $('learnedBar').style.width = ((known / words.length) * 100).toFixed(1) + '%';
+    const w = walkLog();
+    $('walkSub').textContent = `${fmtWalkTime(w.sec)} · ${w.heard.length} word${w.heard.length === 1 ? '' : 's'}${w.starred.length ? ` · ${w.starred.length} starred` : ''}`;
     $('wotdMiniWord').textContent = words[wotdIndex()].w;
     const cur = currentDay();
     $('days').innerHTML = chunks.map((c, k) =>
@@ -812,6 +844,344 @@
     userPlay();
   });
 
+  // ================= Shareable walk summary =================
+  let shareScope = 'walk';
+  const shareSheet = $('shareSheet');
+  const shareCanvas = $('shareCanvas');
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function wrapText(ctx, text, x, y, maxW, lineH, maxLines) {
+    const parts = String(text || '').split(/\s+/);
+    let line = '', n = 0;
+    for (let i = 0; i < parts.length; i++) {
+      const test = line ? line + ' ' + parts[i] : parts[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        n++;
+        if (n >= maxLines) { ctx.fillText(line + '…', x, y); return y + lineH; }
+        ctx.fillText(line, x, y);
+        line = parts[i];
+        y += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, y);
+    return y + lineH;
+  }
+
+  function formatDist(km, unit, approx) {
+    const val = unit === 'mi' ? km * 0.621371 : km;
+    return `${approx ? '~' : ''}${val.toFixed(1)} ${unit}`;
+  }
+
+  function renderShareCard() {
+    if (!words.length) return;
+    const W = 1080, H = 1350, PAD = 76;
+    const ctx = shareCanvas.getContext('2d');
+    const w = walkLog();
+    const isWalk = shareScope === 'walk';
+
+    // Gather metrics
+    const totalKnown = words.reduce((a, _, i) => a + (mastery(i) === 2 ? 1 : 0), 0);
+    const totalHeard = words.reduce((a, _, i) => a + (rec(i) && (rec(i).heard || rec(i).seen) ? 1 : 0), 0);
+    const totalStarred = starredList().length;
+    const totalSec = Object.values(S.days).reduce((a, d) => a + (d.l || 0), 0);
+    const k = streak();
+
+    const sec = isWalk ? w.sec : totalSec;
+    const estKm = (sec / 3600) * 4.8;
+    const hasCustom = isWalk && w.distKm !== null && !isNaN(w.distKm);
+    const distLabel = hasCustom ? formatDist(w.distKm, w.unit, false) : formatDist(estKm, w.unit, sec > 0);
+    const heroNum = isWalk ? w.heard.length : totalKnown;
+    const heroLabel = isWalk
+      ? `word${w.heard.length === 1 ? '' : 's'} learned on this walk`
+      : `of ${words.length} GRE words mastered`;
+    const starVal = isWalk ? w.starred.length : totalStarred;
+
+    // Words to showcase
+    let sampleIdxs = isWalk
+      ? [...new Set([...w.starred, ...w.heard])]
+      : words.map((_, i) => i).filter((i) => isStarred(i) || mastery(i) >= 1).slice(-20);
+    if (!sampleIdxs.length) sampleIdxs = [wotdIndex()];
+    const featuredIdx = (isWalk && w.starred.length ? w.starred[0] : sampleIdxs[0]);
+    const feat = words[featuredIdx] || words[0];
+
+    // Background
+    ctx.fillStyle = '#0e0f12';
+    ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(W * 0.85, H * 0.12, 20, W * 0.85, H * 0.12, 620);
+    glow.addColorStop(0, 'rgba(125, 211, 168, 0.12)');
+    glow.addColorStop(1, 'rgba(125, 211, 168, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle frame
+    roundRect(ctx, 32, 32, W - 64, H - 64, 40);
+    ctx.strokeStyle = '#1f2127';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Top metadata row
+    const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+    ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif';
+    ctx.fillStyle = '#7c7f88';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${dateStr}  ·  ${isWalk ? 'WALK SUMMARY' : 'GRE PROGRESS'}`, PAD, 112);
+
+    if (k > 0) {
+      const badge = `${k} DAY STREAK`;
+      ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      const bw = ctx.measureText(badge).width + 40;
+      roundRect(ctx, W - PAD - bw, 88, bw, 48, 24);
+      ctx.fillStyle = 'rgba(125, 211, 168, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(125, 211, 168, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#7dd3a8';
+      ctx.fillText(badge, W - PAD - bw + 20, 112);
+    }
+
+    // Hero number
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '700 152px Georgia, "New York", serif';
+    ctx.fillStyle = '#f4f4f5';
+    ctx.fillText(String(heroNum), PAD, 300);
+
+    ctx.font = '500 36px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    ctx.fillStyle = '#7dd3a8';
+    ctx.fillText(heroLabel, PAD, 378);
+
+    // 3-stat strip
+    const gap = 22, cardY = 424, cardH = 152, cardW = (W - PAD * 2 - gap * 2) / 3;
+    const stats = [
+      { v: fmtWalkTime(sec), l: isWalk ? 'WALK TIME' : 'LISTEN TIME' },
+      { v: distLabel, l: hasCustom ? 'DISTANCE' : 'EST. DISTANCE' },
+      { v: `★ ${starVal}`, l: 'STARRED', green: true },
+    ];
+    stats.forEach((st, idx) => {
+      const cx = PAD + idx * (cardW + gap);
+      roundRect(ctx, cx, cardY, cardW, cardH, 26);
+      ctx.fillStyle = '#16171b';
+      ctx.fill();
+      ctx.strokeStyle = '#1f2127';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = '700 44px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      ctx.fillStyle = st.green ? '#7dd3a8' : '#f4f4f5';
+      ctx.fillText(st.v, cx + 28, cardY + 76);
+
+      ctx.font = '600 20px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      ctx.fillStyle = '#7c7f88';
+      ctx.fillText(st.l, cx + 28, cardY + 120);
+    });
+
+    // Word chips section
+    let y = 640;
+    ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    ctx.fillStyle = '#7c7f88';
+    ctx.fillText(isWalk ? 'WORDS FROM THIS WALK' : 'RECENT WORDS', PAD, y);
+    y += 28;
+
+    let cx = PAD, rowCount = 0;
+    const chipH = 54, chipGap = 14, maxRows = 3;
+    let shown = 0;
+    ctx.font = '600 26px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    for (let idx = 0; idx < sampleIdxs.length; idx++) {
+      const wi = sampleIdxs[idx];
+      const star = isStarred(wi);
+      const label = (star ? '★ ' : '') + words[wi].w;
+      const cw = ctx.measureText(label).width + 40;
+      if (cx + cw > W - PAD) {
+        rowCount++;
+        if (rowCount >= maxRows) break;
+        cx = PAD;
+        y += chipH + chipGap;
+      }
+      roundRect(ctx, cx, y, cw, chipH, 27);
+      ctx.fillStyle = star ? 'rgba(125, 211, 168, 0.14)' : '#16171b';
+      ctx.fill();
+      ctx.strokeStyle = star ? '#7dd3a8' : '#262930';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = star ? '#7dd3a8' : '#e4e4e7';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx + 20, y + chipH / 2 + 1);
+      cx += cw + chipGap;
+      shown++;
+    }
+    const extra = sampleIdxs.length - shown;
+    if (extra > 0) {
+      const more = `+${extra} more`;
+      const mw = ctx.measureText(more).width + 32;
+      if (cx + mw <= W - PAD) {
+        ctx.fillStyle = '#7c7f88';
+        ctx.fillText(more, cx + 8, y + chipH / 2 + 1);
+      }
+    }
+
+    // Featured word highlight box
+    const boxY = 890, boxH = 210;
+    roundRect(ctx, PAD, boxY, W - PAD * 2, boxH, 28);
+    ctx.fillStyle = '#16171b';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(125, 211, 168, 0.3)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '700 48px Georgia, "New York", serif';
+    ctx.fillStyle = '#f4f4f5';
+    ctx.fillText(feat.w, PAD + 34, boxY + 74);
+
+    const wWidth = ctx.measureText(feat.w).width;
+    if (feat.pos) {
+      ctx.font = 'italic 26px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      ctx.fillStyle = '#7dd3a8';
+      ctx.fillText(feat.pos, PAD + 34 + wWidth + 18, boxY + 72);
+    }
+    ctx.font = '400 28px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    ctx.fillStyle = '#c9cbd1';
+    wrapText(ctx, feat.d, PAD + 34, boxY + 124, W - PAD * 2 - 68, 38, 2);
+
+    // Overall progress bar
+    const barY = 1152;
+    ctx.font = '500 24px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    ctx.fillStyle = '#7c7f88';
+    ctx.fillText(`${totalHeard} heard · ${totalKnown} known of ${words.length}`, PAD, barY);
+    const pct = Math.round((totalKnown / words.length) * 100);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7dd3a8';
+    ctx.fillText(`${pct}%`, W - PAD, barY);
+    ctx.textAlign = 'left';
+
+    roundRect(ctx, PAD, barY + 18, W - PAD * 2, 12, 6);
+    ctx.fillStyle = '#1f2127';
+    ctx.fill();
+    const fillW = Math.max(12, ((W - PAD * 2) * totalKnown) / words.length);
+    roundRect(ctx, PAD, barY + 18, fillW, 12, 6);
+    ctx.fillStyle = '#7dd3a8';
+    ctx.fill();
+
+    // Watermark footer: grew (GRE words)
+    const footY = 1254;
+    roundRect(ctx, PAD, footY - 30, 56, 56, 14);
+    ctx.fillStyle = '#16171b';
+    ctx.fill();
+    ctx.strokeStyle = '#262930';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.font = '700 28px Georgia, serif';
+    ctx.fillStyle = '#f4f4f5';
+    ctx.textAlign = 'center';
+    ctx.fillText('Aa', PAD + 28, footY + 5);
+    ctx.fillStyle = '#7dd3a8';
+    ctx.fillRect(PAD + 14, footY + 13, 28, 3.5);
+    ctx.textAlign = 'left';
+
+    ctx.font = '700 38px Georgia, "New York", serif';
+    ctx.fillStyle = '#f4f4f5';
+    ctx.fillText('grew', PAD + 74, footY + 6);
+    const gw = ctx.measureText('grew').width;
+    ctx.font = '500 24px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    ctx.fillStyle = '#7dd3a8';
+    ctx.fillText('GRE words', PAD + 74 + gw + 14, footY + 4);
+
+    ctx.textAlign = 'right';
+    ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    ctx.fillStyle = '#7c7f88';
+    ctx.fillText('taiwrash.github.io/grew', W - PAD, footY + 4);
+    ctx.textAlign = 'left';
+  }
+
+  function openShareSheet() {
+    const w = walkLog();
+    $('unitBtn').textContent = w.unit;
+    const est = (w.sec / 3600) * 4.8 * (w.unit === 'mi' ? 0.621371 : 1);
+    $('distInput').placeholder = `~${est.toFixed(1)} ${w.unit} (est.)`;
+    $('distInput').value = w.distKm !== null ? (w.distKm * (w.unit === 'mi' ? 0.621371 : 1)).toFixed(1) : '';
+    $('distRow').hidden = shareScope !== 'walk';
+    renderShareCard();
+    shareSheet.showModal();
+  }
+
+  $('openShareBtn').addEventListener('click', openShareSheet);
+  $('walkMini').addEventListener('click', openShareSheet);
+
+  shareSheet.querySelectorAll('.seg-btn').forEach((b) =>
+    b.addEventListener('click', () => {
+      shareScope = b.dataset.scope;
+      shareSheet.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('on', x === b));
+      $('distRow').hidden = shareScope !== 'walk';
+      renderShareCard();
+    })
+  );
+  $('distInput').addEventListener('input', (e) => {
+    const w = walkLog();
+    const v = parseFloat(e.target.value);
+    w.distKm = isNaN(v) || v < 0 ? null : (w.unit === 'mi' ? v / 0.621371 : v);
+    save();
+    renderShareCard();
+  });
+  $('unitBtn').addEventListener('click', () => {
+    const w = walkLog();
+    w.unit = w.unit === 'km' ? 'mi' : 'km';
+    $('unitBtn').textContent = w.unit;
+    const est = (w.sec / 3600) * 4.8 * (w.unit === 'mi' ? 0.621371 : 1);
+    $('distInput').placeholder = `~${est.toFixed(1)} ${w.unit} (est.)`;
+    if (w.distKm !== null) $('distInput').value = (w.distKm * (w.unit === 'mi' ? 0.621371 : 1)).toFixed(1);
+    save();
+    renderShareCard();
+  });
+  $('resetWalkBtn').addEventListener('click', () => {
+    const unit = walkLog().unit;
+    S.walk = { day: today(), sec: 0, heard: [], starred: [], distKm: null, unit };
+    $('distInput').value = '';
+    save();
+    renderProgress();
+    renderShareCard();
+    toast('Walk counter reset');
+  });
+
+  function cardBlob() {
+    return new Promise((res) => shareCanvas.toBlob((b) => res(b), 'image/png'));
+  }
+  async function downloadCard() {
+    const blob = await cardBlob();
+    if (!blob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `grew-walk-${new Date().toISOString().slice(0, 10)}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Summary image saved');
+  }
+  $('downloadCardBtn').addEventListener('click', downloadCard);
+  $('shareCardBtn').addEventListener('click', async () => {
+    const blob = await cardBlob();
+    if (!blob) return;
+    const file = new File([blob], `grew-walk-${new Date().toISOString().slice(0, 10)}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'grew — GRE walk summary', text: 'GRE vocab walk with grew' });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    downloadCard();
+  });
+
   // ================= Word of the day =================
   function wotdIndex() {
     const d = today();
@@ -826,7 +1196,7 @@
   function openWotd() {
     const i = wotdIndex(), x = words[i];
     const k = streak();
-    $('wotdStreak').textContent = k ? `🔥 ${k}-day streak, keep it going` : 'Start a streak today: listen for 3 minutes or review 5 cards';
+    $('wotdStreak').textContent = k ? `${k}-day streak, keep it going` : 'Start a streak today: listen for 3 minutes or review 5 cards';
     $('wotdWord').textContent = x.w;
     $('wotdPos').textContent = x.pos || '';
     $('wotdMeaning').textContent = x.d;

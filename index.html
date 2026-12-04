@@ -117,14 +117,25 @@
 
     <!-- PROGRESS -->
     <section class="view pane" id="view-progress" hidden>
-      <header class="pane-head"><h2>Progress</h2></header>
+      <header class="pane-head">
+        <h2>Progress</h2>
+        <button class="pill share-pill" id="openShareBtn" type="button">Share walk</button>
+      </header>
       <div class="scroll">
         <div class="stats">
-          <div class="stat"><span class="num" id="streakNum">0</span><span class="lbl">day streak 🔥</span></div>
+          <div class="stat"><span class="num" id="streakNum">0</span><span class="lbl">day streak</span></div>
           <div class="stat"><span class="num" id="learnedNum">0</span><span class="lbl">words known</span></div>
           <div class="stat"><span class="num" id="starNum">0</span><span class="lbl">starred</span></div>
         </div>
         <div class="bar"><span id="learnedBar"></span></div>
+
+        <button class="wotd-mini walk-mini" id="walkMini" type="button">
+          <div>
+            <span class="lbl">Today's walk</span>
+            <p class="walk-sub" id="walkSub">0 min · 0 words</p>
+          </div>
+          <span class="walk-cta">Share</span>
+        </button>
 
         <button class="wotd-mini" id="wotdMini" type="button">
           <span class="lbl">Word of the day</span>
@@ -188,6 +199,32 @@
       <div class="row">
         <button class="btn ghost" id="wotdHear" type="button">▶ Hear it</button>
         <button class="btn" id="wotdStart" type="button">Start today's set</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Share walk summary -->
+  <dialog class="sheet short" id="shareSheet">
+    <div class="sheet-head"><h3>Walk summary</h3><button class="close" data-close type="button" aria-label="Close">✕</button></div>
+    <div class="share-body">
+      <div class="seg" role="tablist" aria-label="Summary scope">
+        <button class="seg-btn on" data-scope="walk" type="button">This walk</button>
+        <button class="seg-btn" data-scope="all" type="button">Overall</button>
+      </div>
+      <div class="preview-wrap">
+        <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+      </div>
+      <div class="dist-row" id="distRow">
+        <label class="dist-field">
+          <span>Distance</span>
+          <input id="distInput" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Auto">
+        </label>
+        <button class="pill" id="unitBtn" type="button" aria-label="Toggle distance unit">km</button>
+        <button class="pill" id="resetWalkBtn" type="button" title="Start a fresh walk counter">Reset</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="downloadCardBtn" type="button">Save image</button>
+        <button class="btn accent-btn" id="shareCardBtn" type="button">Share</button>
       </div>
     </div>
   </dialog>
