@@ -1,0 +1,13 @@
+{
+  "name": "gre-words",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Listen to GRE vocabulary audio with live word meanings and a synced transcript.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

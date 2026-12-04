@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0f12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GRE Words">
+  <title>GRE Words</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <span class="brand">GRE Words</span>
+      <div class="actions">
+        <button class="pill" id="installBtn" type="button" hidden>Install</button>
+        <button class="pill icon" id="saveBtn" type="button" aria-label="Save audio for offline listening" title="Save for offline">
+          <svg class="i-down" viewBox="0 0 24 24"><path d="M11 4h2v9.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM5 18h14v2H5z"/></svg>
+          <svg class="i-done" viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>
+          <span class="pct" id="savePct"></span>
+        </button>
+        <button class="pill" id="countBtn" type="button" aria-label="Open word list">
+          <span id="count">–</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="card" aria-live="polite">
+      <h1 class="word" id="word">Loading…</h1>
+      <p class="pos" id="pos"></p>
+      <p class="meaning" id="meaning"></p>
+    </section>
+
+    <section class="lyrics" id="lyrics" aria-label="Transcript"></section>
+
+    <footer class="player">
+      <input class="seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+      <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+      <div class="controls">
+        <button class="ctl small" id="speedBtn" type="button" aria-label="Playback speed">1×</button>
+        <button class="ctl" id="prevBtn" type="button" aria-label="Previous word">
+          <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+        </button>
+        <button class="ctl play" id="playBtn" type="button" aria-label="Play">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+        </button>
+        <button class="ctl" id="nextBtn" type="button" aria-label="Next word">
+          <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l10.5 7L4 19z"/></svg>
+        </button>
+        <button class="ctl small" id="backBtn" type="button" aria-label="Back 10 seconds">−10</button>
+      </div>
+    </footer>
+  </main>
+
+  <dialog class="sheet" id="sheet">
+    <div class="sheet-head">
+      <input id="filter" type="search" placeholder="Search words" autocomplete="off" aria-label="Search words">
+      <button class="close" id="closeSheet" type="button" aria-label="Close">✕</button>
+    </div>
+    <ol class="list" id="list"></ol>
+  </dialog>
+
+  <audio id="audio" src="audio/episode.m4a" preload="metadata"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
