@@ -15,57 +15,184 @@
 </head>
 <body>
   <main class="app">
-    <header class="top">
-      <span class="brand">GRE Words</span>
-      <div class="actions">
-        <button class="pill" id="installBtn" type="button" hidden>Install</button>
-        <button class="pill icon" id="saveBtn" type="button" aria-label="Save audio for offline listening" title="Save for offline">
-          <svg class="i-down" viewBox="0 0 24 24"><path d="M11 4h2v9.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM5 18h14v2H5z"/></svg>
-          <svg class="i-done" viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>
-          <span class="pct" id="savePct"></span>
+    <!-- LISTEN -->
+    <section class="view listen" id="view-listen">
+      <header class="top">
+        <button class="mode" id="modeBtn" type="button" aria-label="Change listening mode">
+          <span id="modeLabel">All words</span>
+          <svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5z"/></svg>
         </button>
-        <button class="pill" id="countBtn" type="button" aria-label="Open word list">
-          <span id="count">–</span>
-        </button>
-      </div>
-    </header>
+        <div class="actions">
+          <button class="pill" id="installBtn" type="button" hidden>Install</button>
+          <button class="pill icon" id="saveBtn" type="button" aria-label="Save audio for offline listening" title="Save for offline">
+            <svg class="i-down" viewBox="0 0 24 24"><path d="M11 4h2v9.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM5 18h14v2H5z"/></svg>
+            <svg class="i-done" viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>
+            <span class="pct" id="savePct"></span>
+          </button>
+          <button class="pill" id="countBtn" type="button" aria-label="Open word list"><span id="count">–</span></button>
+        </div>
+      </header>
 
-    <section class="card" aria-live="polite">
-      <h1 class="word" id="word">Loading…</h1>
-      <p class="pos" id="pos"></p>
-      <p class="meaning" id="meaning"></p>
+      <section class="card" aria-live="polite">
+        <div class="word-row">
+          <h1 class="word" id="word">Loading…</h1>
+          <button class="star" id="starBtn" type="button" aria-label="Star this word" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M12 17.3 18.2 21l-1.6-7 5.4-4.7-7.2-.6L12 2 9.2 8.7 2 9.3l5.4 4.7-1.6 7z"/></svg>
+          </button>
+        </div>
+        <p class="pos" id="pos"></p>
+        <p class="meaning" id="meaning"></p>
+      </section>
+
+      <section class="lyrics" id="lyrics" aria-label="Transcript"></section>
+
+      <footer class="player">
+        <input class="seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+        <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+        <div class="controls">
+          <button class="ctl small" id="speedBtn" type="button" aria-label="Playback speed">1×</button>
+          <button class="ctl" id="prevBtn" type="button" aria-label="Previous word">
+            <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+          </button>
+          <button class="ctl play" id="playBtn" type="button" aria-label="Play">
+            <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          </button>
+          <button class="ctl" id="nextBtn" type="button" aria-label="Next word">
+            <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l10.5 7L4 19z"/></svg>
+          </button>
+          <button class="ctl small" id="loopBtn" type="button" aria-label="Loop current word" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg>
+          </button>
+        </div>
+      </footer>
     </section>
 
-    <section class="lyrics" id="lyrics" aria-label="Transcript"></section>
-
-    <footer class="player">
-      <input class="seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
-      <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
-      <div class="controls">
-        <button class="ctl small" id="speedBtn" type="button" aria-label="Playback speed">1×</button>
-        <button class="ctl" id="prevBtn" type="button" aria-label="Previous word">
-          <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
-        </button>
-        <button class="ctl play" id="playBtn" type="button" aria-label="Play">
-          <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
-        </button>
-        <button class="ctl" id="nextBtn" type="button" aria-label="Next word">
-          <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l10.5 7L4 19z"/></svg>
-        </button>
-        <button class="ctl small" id="backBtn" type="button" aria-label="Back 10 seconds">−10</button>
+    <!-- CARDS -->
+    <section class="view pane" id="view-cards" hidden>
+      <header class="pane-head"><h2>Cards</h2><span class="muted" id="cardsLeft"></span></header>
+      <div class="deck" id="deck">
+        <article class="flash" id="flash" tabindex="0">
+          <p class="flash-hint" id="flashHint">Tap to reveal</p>
+          <h3 class="flash-word" id="flashWord"></h3>
+          <p class="pos" id="flashPos"></p>
+          <div class="flash-back" id="flashBack" hidden>
+            <p class="meaning" id="flashMeaning"></p>
+            <p class="ex" id="flashEx"></p>
+            <dl class="nyms" id="flashNyms"></dl>
+            <button class="hear" id="flashHear" type="button">▶ Hear it</button>
+          </div>
+        </article>
       </div>
-    </footer>
+      <div class="grade" id="grade">
+        <button class="btn ghost" id="againBtn" type="button">Again</button>
+        <button class="btn" id="gotBtn" type="button">Got it</button>
+      </div>
+      <div class="empty" id="cardsEmpty" hidden>
+        <p class="big">All caught up</p>
+        <p class="muted" id="cardsEmptySub">Come back tomorrow, or learn a few more.</p>
+        <button class="btn" id="moreCardsBtn" type="button">Learn 10 new words</button>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="view pane" id="view-quiz" hidden>
+      <header class="pane-head"><h2>Quiz</h2><span class="muted" id="quizStep"></span></header>
+      <div class="quiz-start" id="quizStart">
+        <p class="big">10 quick questions</p>
+        <p class="muted">Words you've already heard, starred or reviewed come up first.</p>
+        <button class="btn" id="quizGo" type="button">Start</button>
+      </div>
+      <div class="quiz-q" id="quizQ" hidden>
+        <p class="q-label" id="qLabel"></p>
+        <p class="q-prompt" id="qPrompt"></p>
+        <div class="options" id="qOptions"></div>
+      </div>
+      <div class="quiz-start" id="quizDone" hidden>
+        <p class="big" id="quizScore"></p>
+        <p class="muted" id="quizMsg"></p>
+        <button class="btn" id="quizAgain" type="button">Play again</button>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="view pane" id="view-progress" hidden>
+      <header class="pane-head"><h2>Progress</h2></header>
+      <div class="scroll">
+        <div class="stats">
+          <div class="stat"><span class="num" id="streakNum">0</span><span class="lbl">day streak 🔥</span></div>
+          <div class="stat"><span class="num" id="learnedNum">0</span><span class="lbl">words known</span></div>
+          <div class="stat"><span class="num" id="starNum">0</span><span class="lbl">starred</span></div>
+        </div>
+        <div class="bar"><span id="learnedBar"></span></div>
+
+        <button class="wotd-mini" id="wotdMini" type="button">
+          <span class="lbl">Word of the day</span>
+          <span class="w" id="wotdMiniWord"></span>
+        </button>
+
+        <h4 class="sec">Daily plan</h4>
+        <ol class="days" id="days"></ol>
+
+        <h4 class="sec">All words <span class="legend"><i class="m0"></i>new <i class="m1"></i>learning <i class="m2"></i>known</span></h4>
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab on" data-view="listen" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>Listen
+      </button>
+      <button class="tab" data-view="cards" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 7h12v14H4zM8 3h12v14h-2V5H8z"/></svg>Cards<span class="dot" id="cardsDot" hidden></span>
+      </button>
+      <button class="tab" data-view="quiz" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.5-2.1 1.2-2.8l1.2-1.3A2 2 0 1 0 10 8H8a4 4 0 1 1 7.1 2.3z"/></svg>Quiz
+      </button>
+      <button class="tab" data-view="progress" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 20h4V10H4zm6 0h4V4h-4zm6 0h4v-7h-4z"/></svg>Progress
+      </button>
+    </nav>
   </main>
 
+  <!-- Word list -->
   <dialog class="sheet" id="sheet">
     <div class="sheet-head">
       <input id="filter" type="search" placeholder="Search words" autocomplete="off" aria-label="Search words">
-      <button class="close" id="closeSheet" type="button" aria-label="Close">✕</button>
+      <button class="close" data-close type="button" aria-label="Close">✕</button>
     </div>
     <ol class="list" id="list"></ol>
   </dialog>
 
+  <!-- Listening mode -->
+  <dialog class="sheet short" id="modeSheet">
+    <div class="sheet-head"><h3>Listen to</h3><button class="close" data-close type="button" aria-label="Close">✕</button></div>
+    <div class="modes">
+      <button class="mode-opt" data-mode="all" type="button"><b>All words</b><span>The full video, start to finish</span></button>
+      <button class="mode-opt" data-mode="day" type="button"><b id="modeDayTitle">Today's set</b><span id="modeDaySub"></span></button>
+      <button class="mode-opt" data-mode="review" type="button"><b>Starred review</b><span id="modeReviewSub"></span></button>
+      <label class="toggle"><input type="checkbox" id="recallToggle" checked><span><b>Recall pause</b>In review, pause 3 s after each word so you can recall the meaning</span></label>
+      <p class="tip">Tip: double-press your headphone button (pause → play) to star the word you're hearing.</p>
+    </div>
+  </dialog>
+
+  <!-- Word of the day -->
+  <dialog class="sheet short" id="wotd">
+    <div class="sheet-head"><h3>Word of the day</h3><button class="close" data-close type="button" aria-label="Close">✕</button></div>
+    <div class="wotd-body">
+      <p class="streak-line" id="wotdStreak"></p>
+      <h3 class="flash-word" id="wotdWord"></h3>
+      <p class="pos" id="wotdPos"></p>
+      <p class="meaning" id="wotdMeaning"></p>
+      <p class="ex" id="wotdEx"></p>
+      <div class="row">
+        <button class="btn ghost" id="wotdHear" type="button">▶ Hear it</button>
+        <button class="btn" id="wotdStart" type="button">Start today's set</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <audio id="audio" src="audio/episode.m4a" preload="metadata"></audio>
   <script src="app.js"></script>
 </body>
