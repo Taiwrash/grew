@@ -147,6 +147,14 @@
 
         <h4 class="sec">All words <span class="legend"><i class="m0"></i>new <i class="m1"></i>learning <i class="m2"></i>known</span></h4>
         <div class="grid" id="grid"></div>
+
+        <button class="wotd-mini support-mini" id="supportBtn" type="button">
+          <div>
+            <span class="lbl">Support grew</span>
+            <p class="support-sub">Free &amp; ad-free — tip local or international</p>
+          </div>
+          <span class="walk-cta">Donate</span>
+        </button>
       </div>
     </section>
 
@@ -226,6 +234,15 @@
         <button class="btn ghost" id="downloadCardBtn" type="button">Save image</button>
         <button class="btn accent-btn" id="shareCardBtn" type="button">Share</button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- Support / Donate -->
+  <dialog class="sheet short" id="donateSheet">
+    <div class="sheet-head"><h3>Support grew</h3><button class="close" data-close type="button" aria-label="Close">✕</button></div>
+    <div class="donate-body">
+      <p class="donate-msg" id="donateMsg"></p>
+      <div id="donateList"></div>
     </div>
   </dialog>
 

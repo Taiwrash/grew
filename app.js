@@ -1292,4 +1292,53 @@
       toast('Could not save. Check connection and storage.');
     }
   });
+  // ================= Support / Donations =================
+  let donateCfg = null;
+  const safeUrl = (u) => { try { const p = new URL(String(u || '').trim()); return /^https?:$/.test(p.protocol) ? p.href : ''; } catch { return ''; } };
+
+  function renderDonate(cfg) {
+    $('donateMsg').textContent = (cfg && cfg.message) || 'grew is free and ad-free. Thank you for supporting it.';
+    const intl = ((cfg && cfg.international) || []).filter((x) => safeUrl(x.url));
+    const local = ((cfg && cfg.local) || []).filter((x) => safeUrl(x.url));
+    const bank = cfg && cfg.bank && cfg.bank.accountNumber ? cfg.bank : null;
+
+    const section = (title, items) => {
+      if (!items.length) return '';
+      return `<p class="donate-sec">${esc(title)}</p><div class="donate-group">${items.map((x) =>
+        `<a class="donate-link" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer"><div><b>${esc(x.label)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</div><span class="donate-arrow">↗</span></a>`
+      ).join('')}</div>`;
+    };
+
+    let html = section('International', intl) + section('Local', local);
+    if (bank) {
+      html += `<p class="donate-sec">${local.length ? 'Direct bank transfer' : 'Local · Bank transfer'}</p>` +
+        `<div class="bank-box"><div><p class="bank-num">${esc(bank.accountNumber)}</p>` +
+        `<p class="bank-meta">${esc([bank.bank, bank.accountName].filter(Boolean).join(' · '))}</p></div>` +
+        `<button class="copy-btn" type="button" data-copy="${esc(bank.accountNumber)}">Copy</button></div>`;
+    }
+    if (!html) {
+      html = `<p class="donate-empty">Add your payment links or bank details in <code>donate.json</code> to show local and international donation options here.</p>`;
+    }
+    $('donateList').innerHTML = html;
+  }
+
+  $('donateList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    const val = b.dataset.copy;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(() => toast('Account number copied')).catch(() => toast(val));
+    } else {
+      toast(val);
+    }
+  });
+
+  $('supportBtn').addEventListener('click', async () => {
+    if (!donateCfg) {
+      try { donateCfg = await (await fetch('donate.json')).json(); } catch { donateCfg = {}; }
+    }
+    renderDonate(donateCfg);
+    $('donateSheet').showModal();
+  });
+
 })();

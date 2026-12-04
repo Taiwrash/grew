@@ -201,7 +201,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0;
   background: var(--bg2); color: var(--fg);
 }
-.sheet.short { height: auto; max-height: 88dvh; }
+.sheet.short { height: fit-content; max-height: 88dvh; }
 .sheet[open] { display: flex; flex-direction: column; animation: up .25s ease; }
 .sheet::backdrop { background: rgb(0 0 0 / .55); }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
@@ -252,6 +252,33 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .dist-field span { font-size: 13px; color: var(--muted); }
 .dist-field input { flex: 1; min-width: 0; background: none; border: 0; color: var(--fg); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; outline: none; }
 .accent-btn { background: var(--accent); color: var(--bg); }
+
+.support-mini { margin-top: 24px; border: 1px solid var(--line); }
+.support-sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.donate-body { padding: 16px 18px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; display: grid; gap: 14px; }
+.donate-msg { font-size: 14px; color: #c9cbd1; line-height: 1.5; }
+.donate-sec { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 4px 0 6px; }
+.donate-group { display: grid; gap: 8px; }
+.donate-link {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--bg); text-decoration: none; color: var(--fg);
+}
+.donate-link:active { transform: scale(.98); }
+.donate-link b { display: block; font-size: 15px; }
+.donate-link span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.donate-arrow { color: var(--accent); font-size: 16px; font-weight: 600; flex: none; }
+.bank-box {
+  padding: 14px 16px; border-radius: 14px; border: 1px solid var(--accent-soft);
+  background: var(--bg); display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.bank-num { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--fg); letter-spacing: .04em; }
+.bank-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.copy-btn {
+  height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: var(--accent); color: var(--bg); flex: none;
+}
+.donate-empty { font-size: 14px; color: var(--muted); padding: 14px; border-radius: 12px; border: 1px dashed var(--line); }
 
 .toast {
   position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
